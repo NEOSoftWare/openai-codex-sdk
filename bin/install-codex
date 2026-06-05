@@ -1,0 +1,42 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+$packageDir = dirname(realpath(__FILE__) ?: __FILE__, 2);
+
+foreach ([
+    dirname($packageDir, 2) . '/autoload.php',
+    $packageDir . '/vendor/autoload.php',
+] as $autoload) {
+    if (file_exists($autoload)) {
+        require $autoload;
+        break;
+    }
+}
+
+if (!class_exists(\OpenAI\Codex\Internal\BinaryInstaller::class)) {
+    fwrite(STDERR, "Error: autoloader not found. Run 'composer install' first.\n");
+    exit(1);
+}
+
+// Detect vendor/bin:
+//   installed → vendor/neosoftware/pkg/../.. = vendor/ → vendor/bin
+//   local dev → pkg/vendor/bin
+$installedBin = dirname($packageDir, 2) . '/bin';
+$localBin     = $packageDir . '/vendor/bin';
+$binDir = is_dir($installedBin) ? $installedBin : $localBin;
+
+$io = new class {
+    public function write(string $text): void
+    {
+        echo preg_replace('/<[^>]+>/', '', $text) . PHP_EOL;
+    }
+
+    public function writeError(string $text): void
+    {
+        fwrite(STDERR, preg_replace('/<[^>]+>/', '', $text) . PHP_EOL);
+    }
+};
+
+\OpenAI\Codex\Internal\BinaryInstaller::installWithBinDir($binDir, $io);

@@ -1,0 +1,26 @@
+{
+    "name": "neosoftware/openai-codex-sdk",
+    "description": "PHP 8.2 SDK for OpenAI Codex CLI agent",
+    "type": "library",
+    "license": "MIT",
+    "require": {
+        "php": "^8.2"
+    },
+    "bin": [
+        "bin/install-codex"
+    ],
+    "autoload": {
+        "psr-4": {
+            "OpenAI\\Codex\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "OpenAI\\Codex\\Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "install-codex": "OpenAI\\Codex\\Internal\\BinaryInstaller::install"
+    },
+    "minimum-stability": "stable"
+}
